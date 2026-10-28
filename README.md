@@ -1,11 +1,15 @@
 # Backwork Ruby SDK
 
+[![CI](https://github.com/tylergibbs1/backwork-ruby/actions/workflows/ci.yml/badge.svg)](https://github.com/tylergibbs1/backwork-ruby/actions/workflows/ci.yml)
+
 Official Ruby client for the [Backwork API](https://backworkhealth.com): Medicare coverage policies, medical code intelligence, prior authorization checks, claim validation, compliance review, and drug formulary evidence.
 
 ## Installation
 
-```bash
-gem install backwork-sdk
+Add it to your `Gemfile` from GitHub:
+
+```ruby
+gem 'backwork-sdk', git: 'https://github.com/tylergibbs1/backwork-ruby.git'
 ```
 
 Or build this repository from source:
@@ -17,9 +21,9 @@ gem build backwork-sdk.gemspec
 gem install ./backwork-sdk-*.gem
 ```
 
-Requires Ruby 2.7 or newer.
+Requires Ruby 2.7 or newer. The gem is named `backwork-sdk`; it is not on RubyGems yet, so `gem install backwork-sdk` will not find it until a release is published (see [Release](#release)).
 
-## Quick Start
+## Quick start
 
 ```ruby
 require 'backwork'
@@ -41,9 +45,26 @@ puts prior_auth['data']['pa_required']
 
 Get an API key from the [Backwork dashboard](https://backworkhealth.com/dashboard).
 
-## Core Workflows
+## Resources
 
-### Code Lookup
+Each API area is a resource on the client:
+
+| Resource | Methods |
+| --- | --- |
+| `client.codes` | `lookup`, `batch` |
+| `client.policies` | `list`, `get`, `compare`, `changes` |
+| `client.coverage` | `search_criteria`, `jurisdictions`, `evaluate` |
+| `client.prior_auth` | `check`, `research`, `get_research` |
+| `client.claims` | `validate`, `validate_legacy` |
+| `client.compliance` | `unreviewed`, `acknowledge`, `bulk_acknowledge`, `stats` |
+| `client.spending` | `by_code` |
+| `client.drugs` | `formulary` |
+| `client.webhooks` | `list`, `create(url:, events:)`, `update`, `delete`, `test` |
+| `client.health` | API health check |
+
+## Core workflows
+
+### Code lookup
 
 ```ruby
 result = client.codes.lookup(
@@ -54,7 +75,7 @@ result = client.codes.lookup(
 )
 ```
 
-### Policy Search and Retrieval
+### Policy search and retrieval
 
 ```ruby
 policies = client.policies.list(
@@ -69,7 +90,7 @@ policies = client.policies.list(
 policy = client.policies.get('L33831', include: ['criteria', 'codes'])
 ```
 
-### Prior Authorization and Claim Validation
+### Prior authorization and claim validation
 
 ```ruby
 prior_auth = client.prior_auth.check(
@@ -91,7 +112,7 @@ puts "#{claim['data']['coverage_status']} #{claim['data']['denial_risk']}"
 puts claim['data']['issues']
 ```
 
-### Coverage, Spending, and Compliance
+### Coverage, spending, and compliance
 
 ```ruby
 criteria = client.coverage.search_criteria(
@@ -106,13 +127,13 @@ changes = client.compliance.unreviewed(limit: 10)
 stats = client.compliance.stats
 ```
 
-### Drug Formulary Evidence
+### Drug formulary evidence
 
 ```ruby
 formulary = client.drugs.formulary('ozempic', payer: 'all', limit: 5)
 ```
 
-## Error Handling
+## Error handling
 
 ```ruby
 begin
@@ -131,6 +152,8 @@ end
 ```
 
 ## Configuration
+
+`base_url` and `timeout` are optional; the values below are the defaults.
 
 ```ruby
 client = Backwork::Client.new(
@@ -164,4 +187,4 @@ bundle exec rake build
 
 ## License
 
-MIT
+[MIT](LICENSE)
